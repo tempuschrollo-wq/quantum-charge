@@ -1,5 +1,5 @@
 {
-    "name": "solana-fantasy-rpg",
+    "name": "quantum-charge",
     "private": true,
     "version": "0.0.1",
     "type": "module",
@@ -24,6 +24,7 @@
         "@solana/wallet-adapter-react-ui": "^0.9.35",
         "@solana/wallet-adapter-wallets": "^0.19.32",
         "@solana/web3.js": "^1.95.2",
+        "@supabase/supabase-js": "^2.49.4",
         "@tailwindcss/vite": "^4.1.7",
         "bs58": "^6.0.0",
         "class-variance-authority": "^0.7.1",

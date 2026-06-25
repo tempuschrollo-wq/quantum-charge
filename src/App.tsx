@@ -1,5 +1,6 @@
 import { GameInterface } from '@/components/GameInterface';
 import { SolanaWalletProvider } from '@/components/WalletProvider';
+import { SupabaseAuthProvider } from '@/providers/SupabaseAuthProvider';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from '@/components/ui/sonner';
 import Leaderboard from '@/pages/leaderboard';
@@ -9,13 +10,18 @@ function App() {
     return (
         <ThemeProvider>
             <SolanaWalletProvider>
-                <BrowserRouter>
-                    <Routes>
-                        <Route path='/' element={<GameInterface />} />
-                        <Route path='/leaderboard' element={<Leaderboard />} />
-                    </Routes>
-                </BrowserRouter>
-                <Toaster />
+                <SupabaseAuthProvider>
+                    <BrowserRouter>
+                        <Routes>
+                            <Route path='/' element={<GameInterface />} />
+                            <Route
+                                path='/leaderboard'
+                                element={<Leaderboard />}
+                            />
+                        </Routes>
+                    </BrowserRouter>
+                    <Toaster />
+                </SupabaseAuthProvider>
             </SolanaWalletProvider>
         </ThemeProvider>
     );

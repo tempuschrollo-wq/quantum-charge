@@ -1,0 +1,27 @@
+{
+    "name": "Quantum Charge Operatives",
+    "symbol": "QCHRG",
+    "description": "Official collection of Quantum Charge operative NFTs. Each token represents a quantum energy harvester deployed across the Solana network.",
+    "image": "/assets/collection-logo.png",
+    "external_url": "https://quantum-charge.vercel.app",
+    "seller_fee_basis_points": 0,
+    "attributes": [
+        {
+            "trait_type": "Game",
+            "value": "Quantum Charge"
+        },
+        {
+            "trait_type": "Collection Type",
+            "value": "Operative"
+        }
+    ],
+    "properties": {
+        "category": "image",
+        "files": [
+            {
+                "uri": "/assets/collection-logo.png",
+                "type": "image/png"
+            }
+        ]
+    }
+}

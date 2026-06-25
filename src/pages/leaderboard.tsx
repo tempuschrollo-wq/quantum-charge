@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { WalletMultiButton } from '@solana/wallet-adapter-react-ui';
-import { ChevronLeft, Coins, Info, SearchCheck, Skull } from 'lucide-react';
+import { ChevronLeft, Coins, Info, SearchCheck, Zap } from 'lucide-react';
 import { useMetaplexGame } from '@/hooks/useMetaplexGame';
-import { PlayerData } from '@/types/game';
+import { PlayerData, getClassImagePath, GAME_NAME } from '@/types/game';
 import { getCache, setCache } from '@/utils/cache';
 import { TooltipWrapper } from '@/components/TooltipWrapper';
 import {
@@ -49,7 +49,7 @@ const Leaderboard = () => {
             setIsLoading(false);
         };
 
-        fetch('/fantasy-rpg-exp.json')
+        fetch('/quantum-charge-exp.json')
             .then((res) => res.json())
             .then((data) => setExpTable(data))
             .catch(console.error);
@@ -101,8 +101,8 @@ const Leaderboard = () => {
                 <Card className='max-w-6xl mx-auto'>
                     <CardHeader>
                         <CardTitle className='flex items-center gap-2'>
-                            Top Players
-                            <TooltipWrapper message='Ranking sort by "Killed" > "EXP"'>
+                            Top Operatives
+                            <TooltipWrapper message='Ranking: Neutralized > Charge'>
                                 <Info
                                     size={20}
                                     className='text-muted-foreground cursor-pointer'
@@ -180,7 +180,9 @@ const Leaderboard = () => {
                                                 </CardHeader>
                                                 <CardContent className='flex items-center gap-4'>
                                                     <img
-                                                        src={`/class/class-${entry.class.toLowerCase()}.png`}
+                                                        src={getClassImagePath(
+                                                            entry.class
+                                                        )}
                                                         alt={entry.class}
                                                         className='w-[100px] h-[100px] sm:w-[120px] sm:h-[120px] rounded-full'
                                                         draggable={false}
@@ -192,19 +194,20 @@ const Leaderboard = () => {
                                                                 entry.exp || 0
                                                             )}
                                                         </p>
-                                                        <p className='text-orange-600 dark:text-yellow-500'>
-                                                            EXP: {entry.exp}
+                                                        <p className='text-cyan-600 dark:text-cyan-400'>
+                                                            Charge: {entry.exp}
                                                         </p>
-                                                        <p className='flex items-center gap-1 text-orange-600 dark:text-yellow-500'>
-                                                            Killed:{' '}
+                                                        <p className='flex items-center gap-1 text-cyan-600 dark:text-cyan-400'>
+                                                            Neutralized:{' '}
                                                             {entry.killed}{' '}
-                                                            <Skull
+                                                            <Zap
                                                                 size={16}
                                                                 className='text-muted-foreground'
                                                             />
                                                         </p>
-                                                        <p className='flex items-center gap-1 text-orange-600 dark:text-yellow-500'>
-                                                            Gold: {entry.gold}{' '}
+                                                        <p className='flex items-center gap-1 text-cyan-600 dark:text-cyan-400'>
+                                                            Credits:{' '}
+                                                            {entry.gold}{' '}
                                                             <Coins
                                                                 size={16}
                                                                 className='text-muted-foreground'
@@ -229,19 +232,19 @@ const Leaderboard = () => {
                                                         Address
                                                     </th>
                                                     <th className='text-left py-2 px-2'>
-                                                        Class
+                                                        Archetype
                                                     </th>
                                                     <th className='text-center py-2 px-2'>
                                                         Level
                                                     </th>
                                                     <th className='text-center py-2 px-2'>
-                                                        Exp
+                                                        Charge
                                                     </th>
                                                     <th className='text-center py-2 px-2'>
-                                                        Killed
+                                                        Neutralized
                                                     </th>
                                                     <th className='text-center py-2 px-2'>
-                                                        Gold
+                                                        Credits
                                                     </th>
                                                 </tr>
                                             </thead>
@@ -307,7 +310,9 @@ const Leaderboard = () => {
                                                                 </td>
                                                                 <td className='flex items-center gap-2 py-2 px-2'>
                                                                     <img
-                                                                        src={`/class/class-${entry.class.toLowerCase()}.png`}
+                                                                        src={getClassImagePath(
+                                                                            entry.class
+                                                                        )}
                                                                         alt={
                                                                             entry.class
                                                                         }
@@ -356,30 +361,7 @@ const Leaderboard = () => {
 
             <Separator className='my-4' />
             <footer className='text-center text-muted-foreground text-sm pb-6'>
-                Created by{' '}
-                <a
-                    href='https://github.com/guysuvijak'
-                    target='_blank'
-                    className='underline font-medium hover:text-foreground'
-                >
-                    MeteorVIIx
-                </a>{' '}
-                and{' '}
-                <a
-                    href='https://aimpact.dev'
-                    target='_blank'
-                    className='underline hover:text-foreground'
-                >
-                    impact.dev
-                </a>{' '}
-                |{' '}
-                <a
-                    href='https://github.com/guysuvijak/solana-fantasy-rpg'
-                    target='_blank'
-                    className='underline hover:text-foreground'
-                >
-                    Github Repo
-                </a>
+                {GAME_NAME} — Quantum idle GameFi on Solana
             </footer>
         </div>
     );

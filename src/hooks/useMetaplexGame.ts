@@ -20,7 +20,13 @@ import {
     some,
     signerIdentity
 } from '@metaplex-foundation/umi';
-import { PlayerData, Monster, MONSTERS } from '../types/game';
+import {
+    PlayerData,
+    Hostile,
+    HOSTILES,
+    NFT_NAME_PREFIX,
+    getClassImagePath
+} from '../types/game';
 import { clusterApiUrl } from '@solana/web3.js';
 import bs58 from 'bs58';
 
@@ -77,7 +83,7 @@ export const useMetaplexGame = () => {
                 publicKey(walletPublicKey.toString())
             );
             const gameAsset = assets.find((asset) =>
-                asset.name.startsWith('Fantasy RPG Character')
+                asset.name.startsWith(NFT_NAME_PREFIX)
             );
             return gameAsset ? gameAsset.publicKey.toString() : null;
         } catch (error) {
@@ -111,7 +117,7 @@ export const useMetaplexGame = () => {
                 );
 
                 await create(umi, {
-                    name: `Fantasy RPG Character - ${className}`,
+                    name: `${NFT_NAME_PREFIX} - ${className}`,
                     uri: await uploadMetadata(initialPlayerData),
                     asset: assetSigner,
                     owner: publicKey(walletPublicKey.toString()),
@@ -121,16 +127,16 @@ export const useMetaplexGame = () => {
                             type: 'TransferDelegate',
                             authority: {
                                 type: 'Address',
-                                address: SIGNER_ADDRESS
+                                address: publicKey(SIGNER_ADDRESS)
                             }
                         },
                         {
                             type: 'UpdateDelegate',
                             authority: {
                                 type: 'Address',
-                                address: SIGNER_ADDRESS
+                                address: publicKey(SIGNER_ADDRESS)
                             },
-                            additionalDelegates: [SIGNER_ADDRESS]
+                            additionalDelegates: [publicKey(SIGNER_ADDRESS)]
                         }
                     ]
                 }).sendAndConfirm(umi, {
@@ -148,22 +154,26 @@ export const useMetaplexGame = () => {
     );
 
     const uploadMetadata = async (playerData: PlayerData): Promise<string> => {
+        const classImage = getClassImagePath(playerData.class);
         const metadata = {
-            name: `Fantasy RPG Character - ${playerData.class}`,
-            description: `A ${playerData.class} character in Fantasy RPG game`,
-            image: `https://solana-fantasy-rpg.vercel.app/class/class-${playerData.class.toLowerCase()}.png`,
+            name: `${NFT_NAME_PREFIX} - ${playerData.class}`,
+            description: `A ${playerData.class} operative harvesting quantum energy in Quantum Charge`,
+            image: classImage,
             attributes: [
-                { trait_type: 'Class', value: playerData.class },
-                { trait_type: 'Monsters Killed', value: playerData.killed },
-                { trait_type: 'Gold', value: playerData.gold },
-                { trait_type: 'HP', value: playerData.hp },
-                { trait_type: 'EXP', value: playerData.exp }
+                { trait_type: 'Archetype', value: playerData.class },
+                {
+                    trait_type: 'Hostiles Neutralized',
+                    value: playerData.killed
+                },
+                { trait_type: 'Credits', value: playerData.gold },
+                { trait_type: 'Shield', value: playerData.hp },
+                { trait_type: 'Charge', value: playerData.exp }
             ],
             properties: {
                 category: 'image',
                 files: [
                     {
-                        uri: `https://solana-fantasy-rpg.vercel.app/class/class-${playerData.class.toLowerCase()}.png`,
+                        uri: classImage,
                         type: 'image/png'
                     }
                 ]
@@ -190,7 +200,7 @@ export const useMetaplexGame = () => {
         await createCollection(umi, {
             collection: collectionSigner,
             name: COLLECTION_NAME,
-            uri: 'https://solana-fantasy-rpg.vercel.app/collection/fantasy-rpg-collection.json'
+            uri: '/collection/quantum-charge-collection.json'
         }).sendAndConfirm(umi, txConfig);
 
         const collectionAddr = collectionSigner.publicKey.toString();
@@ -217,7 +227,7 @@ export const useMetaplexGame = () => {
             );
 
             const asset = assets.find((a) =>
-                a.name.startsWith('Fantasy RPG Character')
+                a.name.startsWith(NFT_NAME_PREFIX)
             );
             if (!asset || !asset.uri) return null;
 
@@ -227,23 +237,24 @@ export const useMetaplexGame = () => {
             const attributes = metadata.attributes;
 
             if (attributes) {
+                const findAttr = (types: string[]) =>
+                    attributes.find((a: { trait_type: string }) =>
+                        types.includes(a.trait_type)
+                    )?.value;
+
                 return {
                     class:
-                        attributes.find((a: any) => a.trait_type === 'Class')
-                            ?.value ?? 'Warrior',
+                        findAttr(['Archetype', 'Class']) ?? 'Titan',
                     killed:
-                        attributes.find(
-                            (a: any) => a.trait_type === 'Monsters Killed'
-                        )?.value ?? 0,
-                    gold:
-                        attributes.find((a: any) => a.trait_type === 'Gold')
-                            ?.value ?? 0,
-                    hp:
-                        attributes.find((a: any) => a.trait_type === 'HP')
-                            ?.value ?? 100,
-                    exp:
-                        attributes.find((a: any) => a.trait_type === 'EXP')
-                            ?.value ?? 0,
+                        Number(
+                            findAttr([
+                                'Hostiles Neutralized',
+                                'Monsters Killed'
+                            ]) ?? 0
+                        ),
+                    gold: Number(findAttr(['Credits', 'Gold']) ?? 0),
+                    hp: Number(findAttr(['Shield', 'HP']) ?? 100),
+                    exp: Number(findAttr(['Charge', 'EXP']) ?? 0),
                     owner: attributes.owner
                 };
             }
@@ -308,20 +319,18 @@ export const useMetaplexGame = () => {
             const metadata = await res.json();
             const attrs = metadata.attributes;
 
+            const findAttr = (types: string[]) =>
+                attrs.find((a: { trait_type: string }) =>
+                    types.includes(a.trait_type)
+                )?.value;
+
             players.push({
-                class:
-                    attrs.find((a: any) => a.trait_type === 'Class')?.value ??
-                    'Unknown',
+                class: findAttr(['Archetype', 'Class']) ?? 'Unknown',
                 killed: Number(
-                    attrs.find((a: any) => a.trait_type === 'Monsters Killed')
-                        ?.value ?? 0
+                    findAttr(['Hostiles Neutralized', 'Monsters Killed']) ?? 0
                 ),
-                gold: Number(
-                    attrs.find((a: any) => a.trait_type === 'Gold')?.value ?? 0
-                ),
-                exp: Number(
-                    attrs.find((a: any) => a.trait_type === 'EXP')?.value ?? 0
-                ),
+                gold: Number(findAttr(['Credits', 'Gold']) ?? 0),
+                exp: Number(findAttr(['Charge', 'EXP']) ?? 0),
                 owner: asset.owner,
                 mint: asset.publicKey
             });
@@ -334,16 +343,15 @@ export const useMetaplexGame = () => {
         async (
             currentPlayerData: PlayerData
         ): Promise<{
-            monster: Monster;
+            monster: Hostile;
             goldEarned: number;
             expEarned: number;
             lostHp: number;
             newPlayerData: PlayerData;
             txSignature: string;
         }> => {
-            if (!playerAssetAddress) throw new Error('Player not initialized');
             const monster =
-                MONSTERS[Math.floor(Math.random() * MONSTERS.length)];
+                HOSTILES[Math.floor(Math.random() * HOSTILES.length)];
             const goldEarned = Math.floor(Math.random() * 10) + 1;
             const lostHp = Math.floor(Math.random() * 11);
             const expEarned = Math.floor(Math.random() * 10) + 1;
@@ -358,7 +366,11 @@ export const useMetaplexGame = () => {
                     ? currentPlayerData.exp + expEarned
                     : expEarned
             };
-            const txSignature = await updatePlayerData(newPlayerData);
+
+            const txSignature = playerAssetAddress
+                ? await updatePlayerData(newPlayerData)
+                : `cloud-${Date.now()}`;
+
             return {
                 monster,
                 goldEarned,
@@ -373,14 +385,12 @@ export const useMetaplexGame = () => {
 
     const buyPotion = useCallback(
         async (currentPlayerData: PlayerData): Promise<PlayerData> => {
-            if (!playerAssetAddress) throw alert('Player not initialized');
-
             if (currentPlayerData.hp === 100) {
-                throw alert('You dont need to buy it.');
+                throw new Error('Shield already at maximum.');
             }
 
             if (currentPlayerData.gold < 10) {
-                throw alert('Not enough gold to buy potion');
+                throw new Error('Not enough credits to buy energy cell');
             }
 
             const newHp = Math.min((currentPlayerData.hp || 0) + 20, 100);
@@ -392,7 +402,10 @@ export const useMetaplexGame = () => {
                 hp: newHp
             };
 
-            await updatePlayerData(updatedPlayer);
+            if (playerAssetAddress) {
+                await updatePlayerData(updatedPlayer);
+            }
+
             return updatedPlayer;
         },
         [playerAssetAddress, updatePlayerData]
