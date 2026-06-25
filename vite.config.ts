@@ -11,8 +11,10 @@ import { nodePolyfills } from 'vite-plugin-node-polyfills';
 const __dirname = fileURLToPath(new URL('.', import.meta.url));
 
 // https://vite.dev/config/
+// import { nodePolyfills } from 'vite-plugin-node-polyfills';   // disabled for now
+
 export default defineConfig({
-    plugins: [react(), tailwindcss(), nodePolyfills()],
+  plugins: [react(), tailwindcss()],   // nodePolyfills() dihapus sementara
     resolve: {
         alias: {
             '@': path.resolve(__dirname, './src')
