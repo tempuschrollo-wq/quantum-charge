@@ -41,6 +41,9 @@ function nobleHashesSha3(): Plugin {
 export default defineConfig({
     // nodePolyfills() dihapus sementara karena menyebabkan build error di Cloudflare
     plugins: [nobleHashesSha3(), react(), tailwindcss()],
+    define: {
+        global: 'globalThis'
+    },
     resolve: {
         alias: {
             '@': path.resolve(__dirname, './src')
