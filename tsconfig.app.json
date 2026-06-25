@@ -27,5 +27,5 @@
             "@/*": ["./src/*"]
         }
     },
-    "include": ["src", "src/**/*.d.ts"]
+    "include": ["src"]
 }
