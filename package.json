@@ -52,5 +52,15 @@
         "typescript": "~5.8.3",
         "vite": "^6.3.5"
     },
+    "pnpm": {
+        "overrides": {
+            "@metaplex-foundation/mpl-core>@noble/hashes": "1.8.0"
+        }
+    },
+    "overrides": {
+        "@metaplex-foundation/mpl-core": {
+            "@noble/hashes": "1.8.0"
+        }
+    },
     "packageManager": "pnpm@10.10.0"
 }
