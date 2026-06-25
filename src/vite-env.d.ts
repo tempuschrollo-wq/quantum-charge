@@ -14,3 +14,7 @@ interface ImportMetaEnv {
 interface ImportMeta {
     readonly env: ImportMetaEnv;
 }
+
+/// <reference types="vite/client" />
+
+declare module 'vite-plugin-node-polyfills';
